@@ -11,6 +11,8 @@ Las características que actualmente tiene el motor son:
 * BADIs para poder cambiar aprobadores, estados o realizar procesos una vez se ha grabado el workflow.
 * Dispone de un sistema de estado que es flexible, es decir, se puede indicar que el estado A puede ir al B o al C, a través de la BADIs se podrá determinar si tiene que ir al B o al C. En caso de un workflow normal que tiene los pasos A->B->C no es necesario implementar nada ya que todo esta automátizado.
 * Se pueden crear workflow de tipo borrador.
+* Log de modificaciones donde se puede saber al detalle cualquier cambio que se hace en el workflow.
+* Clase de búsqueda que permite buscar datos de los workflow por casi cualquier campo del modelo de datos. Dicha clase hace uso de CDS para que las búsqueda en sistema HANA sea lo más optima posible.
 
 # Configuración
 
@@ -49,4 +51,97 @@ Será en el flujo de pasos del workflow donde se indicará cual de ellos será e
 Dentro de la transacción *ZWFE_WORKFLOW*, que por detrás tiene un cluster de vista, es donde se configura el workflow y como se va comportar:
 
 ![Workflow](https://github.com/irodrigob/ABAP_Workflow-Engine/blob/main/docs/conf_workflow.png)
+
+En esta pantalla inicial es donde se parametrizan los distintos workflow que se quieran utilizar. Si se selecciona sobre uno de ellos y se pulsa sobre la carpeta *Status*:
+
+![Status del worklfow](https://github.com/irodrigob/ABAP_Workflow-Engine/blob/main/docs/conf_workflow_status.png)
+
+Es donde se indicará el owner del status y cual va ser su comportamiento: inicial, borrador, completado, etc. 
+
+Si selecciona un status y se pulsa sobre la carpeta *Flow status* se configura a que estados puede ir:
+
+![Flujo de status](https://github.com/irodrigob/ABAP_Workflow-Engine/blob/main/docs/conf_workflow_status_flow.png)
+
+Cuando el paso *E001* se aprueba el motor mirará cual es su siguiente estado, que no este indicado como rechazado, que en este caso es el *COMPL*. Y como esta estado esta marcado como *Completado* el Worflow terminará.
+
+### Validaciones
+
+En el cluster de vistas no hay ninguna verificación de la consistencia de los datos del workflow. Esta validación se realizará en el momento que se instance la clase que gestionará el workflow. Donde en el caso de los estados realizará las siguientes validaciones:
+
+* Tiene que haber un, solo uno, estado inicial marcado. 
+* Que no haya status completados marcados. Puede haber varios status completados marcados.
+* Que no haya status rechazados marcados. Puede haber varios status rechazados marcados.
+
+# Utilidades
+
+En el apartado de utilidades tenemos:
+
+* ZWFE_R_DEL_ALL_WF_ID --> Permite el borrado completo de un workflow a partir de su ID. Este programa se creo para borrar pruebas que se iban haciendo, pero puede usarse para el borrado de históricos.
+
+# Clases
+
+## Clases principales
+
+Las clases que deben usar en los proyectos son dos:
+
+1. ZCL_WFE_WORKFLOW_ENGINE encapsula la funcionalidad del motor y es la que se usará para inciar workflow, actualizarlo y aprobarlo/rechazarlo. Los métodos principales son:
+    1. NEW_WORKFLOW --> Crea un nuevo workflow. Se le pasará el nombre del workflow, los valores, si se quiere en modo borrador o normal.
+    1. CONTINUE_WORKFLOW_STEP --> Realiza la aprobación o rechazo de un Workflow. Se le pasa el ID del workflow y el paso a realizar(los pasos posibles están indicados en la interface *ZIF_WFE_DATA=>CS_WF_PROCESS-STEP_RESULT*. Donde tenemos dos campos que son: *APPROVE* o *REJECT*). 
+    2. UPDATE_VALUES --> Actualiza los valores del workflow. Se le pasa el ID del worlfow y sus valores.
+   Dentro de los métodos indicados hay un parámetro, *IV_PROCESS_USER*, que permite indicar el usuario real de quien realiza el proceso. Esto esta motivado porque este motor nació de un proyecto donde el usuario de conexión de SAP desde UI5 era genérico, por lo tanto, nunca se sabía quien realmente estaba creando, modificando o aprobando. Esto hizo que este parámetro (que se le pasaba el email del portal donde estaba la aplicación UI5) permitiese guardar el usuario real en cada acción.
+
+1. ZCL_WFE_MODEL_DATA_QUERY clase permite buscar en el modelo de datos los workflow casí por cualquier campo. En la mayoría de métodos hay un parámetro llamado *IT_PARAMS_SL* donde se le pasan los campos y sus valores a buscar. Este parámetro se basa en la estructura *RSPARAMSL_255* que se usa en la opción *WITH SELECTION-TABLE* de la sentencia *SUBMIT*. Los métodos son:
+    1. GET_ALL_WF_ID_DATA --> Busca toda la información del workflow a partir de un rango de ID
+    1. GET_ALL_DATA --> Busca toda la información del worflow filtrando por casi todos los campos del modelo.
+    1. GET_HEADER_DATA --> Busca toda la información de cabecera filtrando por casi todos los campos del modelo. 
+    1. GET_VALUES_DATA --> Busca toda la información de los valores filtrando por casi todos los campos del modelo. 
+    1. GET_STEPS_DATA --> Busca toda la información de los pasos filtrando por casi todos los campos del modelo. 
+    1. GET_STEPS_APPROVERS_DATA --> Busca toda la información de los aprobadores de los pasos filtrando por casi todos los campos del modelo. 
+    1. GET_HEADER_DATA --> Busca toda la información de cabecera filtrando por casi todos los campos del modelo. 
+
+Los campos que se pueden usar para el filtrado de datos están definidos en la interface *ZIF_WFE_DATA=>CS_MODEL_DATA*, en cada una de las estructura hay una llamada *FIELDS*, ejemplo: *ZIF_WFE_DATA=>CS_MODEL_DATA-HEADER-FIELDS* donde están los campos que se puedan usar.
+
+## Diagrama
+
+El diagrama UML de clases es el siguiente:
+
+![Diagrama de clases](https://github.com/irodrigob/ABAP_Workflow-Engine/blob/main/docs/uml_workflow_engine.png)
+
+
+# Funcionamiento
+
+El funcionamiento se explicará mediante ejemplo que es donde mejor se entienden.
+
+## Crear un nuevo workflow
+
+`DATA(lo_wf) = NEW zcl_wfe_workflow_engine( ).`
+`lo_wf->new_workflow(`
+
+`   EXPORTING`
+
+`    iv_workflow = 'MY_DATA'`
+
+`    iv_process_user = 'ivan.rodrigo@enzymeadvisinggroup.com'`
+`    it_values   =  VALUE #( ( field = 'MATERIAL' value = '22434' )`
+`                            ( field = 'CUSTOMER' value = '000223E' )`
+`                            ( field = 'CSR' value = '01223030' )`
+`                            ( field = 'AM' value = '22200' )`
+`                            ( field = 'KUNNR' value = '2343434' )`
+`                            ( counter = 1 field = 'CHEM_COMP_CHEMICALID' value = '5' )`
+`                            ( counter = 1 field = 'CHEM_COMP_MIN' value = '1' )`
+`                            ( counter = 1 field = 'CHEM_COMP_MAX' value = '5' )`
+`                            ( counter = 1 field = 'CHEM_COMP_UNIT' value = '%' )`
+`                            ( counter = 2 field = 'CHEM_COMP_CHEMICALID' value = '9' )`
+`                            ( counter = 2 field = 'CHEM_COMP_MIN' value = '10' )`
+`                            ( counter = 2 field = 'CHEM_COMP_MAX' value = '15' )`
+`                            ( counter = 2 field = 'CHEM_COMP_UNIT' value = 'KG' )`
+`                             )`
+`    iv_draft    = abap_false`
+`  IMPORTING`
+`    ev_wf_id    = DATA(lv_wf_id)`
+`    et_return   = DATA(lt_return) ).`
+``
+`WRITE:/ lv_wf_id.`
+
+
 
