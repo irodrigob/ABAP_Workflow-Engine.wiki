@@ -114,34 +114,31 @@ El funcionamiento se explicará mediante ejemplo que es donde mejor se entienden
 
 ## Crear un nuevo workflow
 
-`DATA(lo_wf) = NEW zcl_wfe_workflow_engine( ).`
-`lo_wf->new_workflow(`
+```
+DATA(lo_wf) = NEW zcl_wfe_workflow_engine( ).
 
-`   EXPORTING`
+ lo_wf->new_workflow(
+  EXPORTING
+    iv_workflow = 'MY_DATA'
+    iv_process_user = 'ivan.rodrigo@enzymeadvisinggroup.com'
+    it_values   =  VALUE #( ( field = 'MATERIAL' value = '22434' )
+                            ( field = 'CUSTOMER' value = '000223E' )
+                            ( field = 'CSR' value = '01223030' )
+                            ( field = 'AM' value = '22200' )
+                            ( field = 'KUNNR' value = '2343434' )
+                            ( counter = 1 field = 'CHEM_COMP_CHEMICALID' value = '5' )
+                            ( counter = 1 field = 'CHEM_COMP_MIN' value = '1' )
+                            ( counter = 1 field = 'CHEM_COMP_MAX' value = '5' )
+                            ( counter = 1 field = 'CHEM_COMP_UNIT' value = '%' )
+                            ( counter = 2 field = 'CHEM_COMP_CHEMICALID' value = '9' )
+                            ( counter = 2 field = 'CHEM_COMP_MIN' value = '10' )
+                            ( counter = 2 field = 'CHEM_COMP_MAX' value = '15' )
+                            ( counter = 2 field = 'CHEM_COMP_UNIT' value = 'KG' )
+                             )
+    iv_draft    = abap_false
+  IMPORTING
+    ev_wf_id    = DATA(lv_wf_id)
+    et_return   = DATA(lt_return) ).
 
-`    iv_workflow = 'MY_DATA'`
-
-`    iv_process_user = 'ivan.rodrigo@enzymeadvisinggroup.com'`
-`    it_values   =  VALUE #( ( field = 'MATERIAL' value = '22434' )`
-`                            ( field = 'CUSTOMER' value = '000223E' )`
-`                            ( field = 'CSR' value = '01223030' )`
-`                            ( field = 'AM' value = '22200' )`
-`                            ( field = 'KUNNR' value = '2343434' )`
-`                            ( counter = 1 field = 'CHEM_COMP_CHEMICALID' value = '5' )`
-`                            ( counter = 1 field = 'CHEM_COMP_MIN' value = '1' )`
-`                            ( counter = 1 field = 'CHEM_COMP_MAX' value = '5' )`
-`                            ( counter = 1 field = 'CHEM_COMP_UNIT' value = '%' )`
-`                            ( counter = 2 field = 'CHEM_COMP_CHEMICALID' value = '9' )`
-`                            ( counter = 2 field = 'CHEM_COMP_MIN' value = '10' )`
-`                            ( counter = 2 field = 'CHEM_COMP_MAX' value = '15' )`
-`                            ( counter = 2 field = 'CHEM_COMP_UNIT' value = 'KG' )`
-`                             )`
-`    iv_draft    = abap_false`
-`  IMPORTING`
-`    ev_wf_id    = DATA(lv_wf_id)`
-`    et_return   = DATA(lt_return) ).`
-``
-`WRITE:/ lv_wf_id.`
-
-
-
+WRITE:/ lv_wf_id.
+```
