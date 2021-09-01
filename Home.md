@@ -215,3 +215,24 @@ lo_query->get_changelog_data(
   IMPORTING
     et_changelog_data =  DATA(lt_changelog_data) ).
 ```
+
+# Enhacements o BADIs.
+
+Para poder modificar el funcionamiento del workflow y evitar tener que tocar las tripas del motor, cumpliendo la premisa de ser independiente al proyecto, se ha creado el enhacement spot *ZWFE_ENHACEMENT_WORKFLOW* que contiene, al menos de momento, dos BADIs que son:
+
+* ZWFE_BADI_ENGINE -> Actualmente no tiene funcionalidad alguna pero en un futuro es posible que se utilice dentro de la clase ZCL_WF_ENGINE, que como se ha visto en el funcionamiento, es la clase que gobierna todo el motor.
+* ZWFE_BADI_WF_MODEL -> Esta BADI actualmente esta implementada en la clase ZCL_WFE_WORKFLOW, clase con las tripas del motor, tiene una serie de métodos que nos permiten realizar acciones sobre los workflow. Los métodos que tienen son:
+    * CHANGE_STEP_APPROVERS --> Permite cambiar el aprobador de un paso en el proceso de aprobación/rechazo. En este método tendremos como parámetro:
+      * Status determinado
+      * Valores del workflow 
+      * Aprobadores determinados para ese status. 
+    * POST_SAVE_WORKFLOW --> Se lanza una vez el workflow ha sido grabado con éxito. Este método como parámetro esta la propia clase que se esta usando donde se podrá recuperar los valores necesarios del workflow y realizar las acciones que se necesiten, como enviarlo mail, realizar notificaciones, etc.
+    * DETERMINE_NEXT_STATUS --> Se lanza en el proceso de aprobación/rechazo y permite indicar cual será el siguiente status. Este método solo tiene sentido usarse cuando hay más de un status configurado al status actual, el motivo es porque solo se puede ir al status indicado en el flujo configurado.
+      A este método tiene como parámetros:
+      * Status actual
+      * Valores del workflow
+      * Status siguientes
+      * Resultado del paso(si se rechaza o aprueba)
+
+En las BADIs creada tienen un filtro donde se le pasará el nombre del workflow. Esto hace que cada workflow tenga su propia BADI, simplificando las implementaciones al no mezclarse código en los métodos de distintos workflows.
+
