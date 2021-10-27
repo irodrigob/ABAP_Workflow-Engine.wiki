@@ -110,7 +110,7 @@ El diagrama UML de clases es el siguiente:
 
 # Funcionamiento
 
-El funcionamiento se explicará mediante ejemplo que es donde mejor se entienden.
+El funcionamiento se explicará mediante ejemplo que es donde mejor se entienden. Aún así, en el programa "ZWFE_R_EXAMPLE_CALLS" están los ejemplos aquí listados.
 
 ## Crear un nuevo workflow
 
