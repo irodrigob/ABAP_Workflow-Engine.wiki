@@ -34,7 +34,7 @@ En esta imagen se ven que hay distintos owners que luego se asignarán a los dis
 
 En la transacción *ZWFE_T006* es donde se indica los aprobadores del paso, puede haber tantos aprobadores como se quiera. El aprobador puede ser un usuario nominal, email o cualquier otra cosa que permita determinar quien tiene que aprobar. 
 
-![Usuarios fijos del owner](https://github.com/irodrigob/ABAP_Workflow-Engine/blob/main/docs/conf_owners_fix_users.png)
+![Usuarios fijos del owner](https://github.com/irodrigob/abap-sap-tools-core/blob/main/docs/alias_servicio_gw.png)
 
 Para el proyecto de donde proviene la imagen, el aprobador es un rol. Dicho rol esta asignados a usuarios. Entonces la aplicación que llama al motor lo que hace primero es buscar el rol que tiene el usuario, y con el rol busca cuales son los workflows activos con dicho rol.
 
